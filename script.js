@@ -1,7 +1,7 @@
 // script.js
 // ------------------------------------------------------------
 //  Living ASCII Portrait
-//  Made by hand, just for you.
+//  Made by hand, just for you. (golden edition)
 //
 //  How it works (in plain words):
 //   1. take her photo and shrink it so 1 pixel = 1 character
@@ -23,7 +23,12 @@ const SETTINGS = {
   shimmer: 0.22,       // how much the letters twinkle by themselves
   mouseRadius: 90,     // size of the ripple around the cursor
   introSeconds: 3.2,   // how long the reveal takes
+  sparkles: 70,        // number of floating golden sparkles (0 = none)
 };
+
+// the gold colours: dark areas are deep gold, bright areas are pale champagne
+const GOLD_DARK  = [176, 120, 36];    // deep gold
+const GOLD_LIGHT = [255, 240, 200];   // champagne / light gold
 
 // =============================================================
 
@@ -65,7 +70,7 @@ function setup() {
   const drawW = Math.min(maxW, maxH * ratio);
   const drawH = drawW / ratio;
 
-  cellW = Math.max(SETTINGS.cellWidth, window.innerWidth < 600 ? 4 : 0);
+  cellW = window.innerWidth < 600 ? Math.max(SETTINGS.cellWidth, 4) : Math.min(SETTINGS.cellWidth, 3.5);
   cellH = cellW * 1.8;                      // letters are taller than wide
 
   cols = Math.floor(drawW / cellW);
@@ -161,7 +166,12 @@ function buildGlyphs(dpr) {
     g.height = Math.ceil(cellH * dpr) + 2;
     const gctx = g.getContext("2d");
     gctx.scale(dpr, dpr);
-    gctx.fillStyle = "#fff";
+    // pick the gold shade for this brightness level
+    const m = Math.pow(k / (LEVELS - 1), 0.8);
+    const r = Math.round(GOLD_DARK[0] + (GOLD_LIGHT[0] - GOLD_DARK[0]) * m);
+    const g2 = Math.round(GOLD_DARK[1] + (GOLD_LIGHT[1] - GOLD_DARK[1]) * m);
+    const b = Math.round(GOLD_DARK[2] + (GOLD_LIGHT[2] - GOLD_DARK[2]) * m);
+    gctx.fillStyle = "rgb(" + r + "," + g2 + "," + b + ")";
     gctx.font = "bold " + cellH * 0.95 + "px ui-monospace, Menlo, Consolas, monospace";
     gctx.textAlign = "center";
     gctx.textBaseline = "top";
@@ -178,8 +188,7 @@ function draw(now) {
 
   const t = (now - startTime) / 1000;
 
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, width, height);
+  ctx.clearRect(0, 0, width, height);
 
   // the reveal sweeps from the top to the bottom
   const progress = Math.min(1, t / SETTINGS.introSeconds);
@@ -236,11 +245,44 @@ function draw(now) {
     }
   }
 
+  drawSparkles(t, progress);
+
   // once she has fully appeared, type the message
   if (progress >= 1 && !typedYet) {
     typedYet = true;
     typeMessage(MESSAGE);
   }
+}
+
+
+// ---------- tiny golden sparkles floating upwards ----------
+const dust = [];
+function makeDust() {
+  dust.length = 0;
+  for (let i = 0; i < SETTINGS.sparkles; i++) {
+    dust.push({
+      x: Math.random(),            // position as a fraction of the width
+      y: Math.random(),
+      size: 0.6 + Math.random() * 1.8,
+      speed: 0.01 + Math.random() * 0.03,
+      phase: Math.random() * 6.28,
+    });
+  }
+}
+
+function drawSparkles(t, progress) {
+  if (dust.length === 0) makeDust();
+  for (const d of dust) {
+    d.y -= d.speed * 0.016;                    // drift up
+    if (d.y < -0.02) { d.y = 1.02; d.x = Math.random(); }
+    const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.6 + d.phase));
+    ctx.globalAlpha = twinkle * 0.8 * progress;
+    ctx.fillStyle = "rgb(255, 226, 150)";
+    ctx.beginPath();
+    ctx.arc(d.x * width + Math.sin(t + d.phase) * 6, d.y * height, d.size, 0, 6.2832);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 }
 
 

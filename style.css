@@ -3,7 +3,8 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: #000;      /* pure black so the letters glow */
+  /* deep warm black with a soft golden light behind her */
+  background: radial-gradient(ellipse at 50% 40%, #2a1b08 0%, #120b04 45%, #050301 100%);
   overflow: hidden;
 }
 
@@ -16,6 +17,8 @@ body {
 
 canvas {
   display: block;
+  /* soft golden glow around the letters (delete this line if it feels slow) */
+  filter: drop-shadow(0 0 5px rgba(255, 190, 90, 0.35));
 }
 
 #message {
@@ -24,7 +27,8 @@ canvas {
   padding: 0 16px;
   text-align: center;
   font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace;
-  color: #d8d8d8;
+  color: #f3dca0;
+  text-shadow: 0 0 10px rgba(255, 190, 90, 0.45);
   letter-spacing: 0.06em;
 }
 
