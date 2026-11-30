@@ -1,0 +1,40 @@
+/* style.css */
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;      /* pure black so the letters glow */
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+canvas {
+  display: block;
+}
+
+#message {
+  margin: 14px 0 0;
+  min-height: 24px;
+  padding: 0 16px;
+  text-align: center;
+  font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace;
+  color: #d8d8d8;
+  letter-spacing: 0.06em;
+}
+
+/* little blinking cursor after the typed message */
+#message::after {
+  content: "|";
+  margin-left: 2px;
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
